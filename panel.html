@@ -4,156 +4,264 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f5d4e">
+<meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NFC Kart">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon-192.png">
 <link rel="apple-touch-icon" href="ikon-192.png">
-<title>NFC Yazıcı</title>
+<title>NFC Kart</title>
 <style>
-  :root{--bg:#f4f2ee;--kart:#fff;--yazi:#1b1a18;--soluk:#6d685f;--cizgi:#e4ded3;--vurgu:#0f5d4e;--vurgu-acik:#e2edea;--hata:#b3261e;--iyi:#1f8a4c;--uyari:#8a5a00}
-  @media (prefers-color-scheme:dark){:root{--bg:#121211;--kart:#1d1c1a;--yazi:#f1eee8;--soluk:#a19b91;--cizgi:#2f2d2a;--vurgu:#3fa58c;--vurgu-acik:#1f302b;--hata:#f2867e;--iyi:#5cc78a;--uyari:#e7b54a}}
-  *{box-sizing:border-box}
+  :root{
+    --bg:#f5f5f2;--yuzey:#fff;--yazi:#161615;--soluk:#6b6a66;--cizgi:#e6e5e0;--alan:#f5f5f2;
+    --vurgu:#0f5d4e;--vurgu-acik:#e4efec;--iyi:#1f8a4c;--iyi-acik:#e1f3e8;--hata:#b3261e;--hata-acik:#fbe6e4;--uyari:#8a5a00;
+    --golge:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);--r:16px
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#111110;--yuzey:#1c1c1a;--yazi:#f2f1ed;--soluk:#9d9b95;--cizgi:#2c2c29;--alan:#151514;
+    --vurgu:#43b195;--vurgu-acik:#1b2f2a;--iyi:#5cc78a;--iyi-acik:#1a2e22;--hata:#f2867e;--hata-acik:#3a1f1d;--uyari:#e7b54a;--golge:none}}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--yazi)}
-  body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;
-       padding:max(12px,env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom))}
-  .sar{max-width:520px;margin:0 auto}
-  header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 14px}
-  header h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.2px}
-  .rozet{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--vurgu-acik);color:var(--vurgu)}
-  .rozet.yok{background:#fbe4e2;color:#b3261e}
-  .bilgi{background:#fff4d6;color:#6b4e00;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
-  .bolum{display:none}.bolum.acik{display:block}
-  .turler{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-  button{font:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit}
-  .tur{background:var(--kart);border:1.5px solid var(--cizgi);border-radius:14px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700}
-  .tur svg{width:24px;height:24px}
-  .tur.secili{border-color:var(--vurgu);background:var(--vurgu-acik);color:var(--vurgu)}
-  .kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:14px}
-  label{display:block;font-size:12px;font-weight:700;color:var(--soluk);margin:0 0 5px}
-  .alan{margin-bottom:12px}
-  input,textarea{width:100%;font:inherit;font-size:16px;color:var(--yazi);background:var(--bg);border:1.5px solid var(--cizgi);border-radius:12px;padding:12px}
-  input:focus,textarea:focus{outline:none;border-color:var(--vurgu)}
-  .ipucu{font-size:12px;color:var(--soluk);margin-top:4px}
+  body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;
+       padding:max(10px,env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+  .sar{max-width:480px;margin:0 auto}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+  svg{display:block}
+
+  /* Üst */
+  header{display:flex;align-items:center;gap:10px;padding:8px 0 18px}
+  .logo{width:36px;height:36px;border-radius:10px;background:var(--vurgu);color:#fff;display:grid;place-items:center;flex:none}
+  .logo svg{width:20px;height:20px}
+  header h1{font-size:19px;font-weight:750;letter-spacing:-.3px;margin:0;flex:1}
+  .ikon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--soluk)}
+  .ikon-btn:active{background:var(--cizgi)}
+  .ikon-btn svg{width:22px;height:22px}
+
+  .baslik{font-size:13px;font-weight:650;color:var(--soluk);margin:0 2px 8px}
+
+  /* Türler */
+  .turler{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:20px}
+  .tur{background:var(--yuzey);border:1.5px solid var(--cizgi);border-radius:14px;padding:11px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;
+       font-size:11.5px;font-weight:650;color:var(--soluk);transition:border-color .15s,background .15s}
+  .tur svg{width:22px;height:22px}
+  .tur[aria-pressed=true]{border-color:var(--vurgu);background:var(--vurgu-acik);color:var(--vurgu)}
+
+  /* Form */
+  .kutu{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);box-shadow:var(--golge);padding:16px}
+  .alan+.alan,#alanlar+.alan{margin-top:14px}
+  label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+  label small{font-weight:400;color:var(--soluk)}
+  .girdi{position:relative}
+  input{width:100%;font:inherit;font-size:16px;color:var(--yazi);background:var(--alan);border:1.5px solid var(--cizgi);border-radius:12px;padding:13px 14px;
+        -webkit-appearance:none;appearance:none}
+  input::placeholder{color:var(--soluk);opacity:.7}
+  input:focus{outline:none;border-color:var(--vurgu);background:var(--yuzey)}
+  .girdi.yap input{padding-right:96px}
+  .yapistir{position:absolute;right:6px;top:6px;bottom:6px;padding:0 12px;border-radius:9px;background:var(--vurgu-acik);color:var(--vurgu);font-size:13px;font-weight:700}
+  .ipucu{font-size:12.5px;color:var(--soluk);margin-top:6px}
   .ipucu.hata{color:var(--hata)}.ipucu.iyi{color:var(--iyi)}
-  .yapistir{display:flex;gap:6px}.yapistir input{flex:1}
-  .kucuk{background:var(--vurgu-acik);color:var(--vurgu);border-radius:12px;padding:0 12px;font-weight:700;font-size:13px;white-space:nowrap}
-  .onizle{margin-top:4px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px dashed var(--cizgi);font-size:13px;word-break:break-all}
-  .onizle b{display:block;font-size:11px;color:var(--soluk);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
-  .boy{font-size:12px;margin-top:6px;font-weight:600}
-  .secenek{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-top:1px solid var(--cizgi);font-size:14px;font-weight:600}
-  .secenek small{display:block;font-weight:400;color:var(--soluk);font-size:12px}
-  .anahtar{position:relative;width:46px;height:28px;flex:none}
+
+  .sonuc{margin-top:16px;padding-top:14px;border-top:1px solid var(--cizgi)}
+  .sonuc-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+  .sonuc-ust span{font-size:12px;font-weight:650;color:var(--soluk);text-transform:uppercase;letter-spacing:.4px}
+  .etiket{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--iyi-acik);color:var(--iyi)}
+  .etiket.uyari{background:#fdf0d5;color:var(--uyari)}.etiket.hata{background:var(--hata-acik);color:var(--hata)}
+  .url{font-size:14px;word-break:break-all;color:var(--yazi);min-height:21px}
+  .url.bos{color:var(--soluk)}
+
+  /* Eylemler */
+  .btn{width:100%;min-height:56px;border-radius:14px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;
+       background:var(--vurgu);color:#fff;margin-top:14px;transition:transform .08s,opacity .15s}
+  .btn svg{width:22px;height:22px}
+  .btn:disabled{opacity:.4}
+  .btn:active:not(:disabled){transform:scale(.98)}
+  .btn.tamam{background:var(--iyi)}
+  .ikili{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .ikincil{min-height:46px;border-radius:12px;border:1.5px solid var(--cizgi);background:var(--yuzey);font-weight:650;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .ikincil svg{width:18px;height:18px}
+  .ikincil:disabled{opacity:.4}
+  .ikincil:active:not(:disabled){background:var(--cizgi)}
+
+  .secenekler{margin-top:14px}
+  .secenek{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px}
+  .secenek+.secenek{border-top:1px solid var(--cizgi)}
+  .secenek div{font-size:14.5px;font-weight:600}
+  .secenek small{display:block;font-weight:400;color:var(--soluk);font-size:12.5px}
+  .anahtar{position:relative;width:48px;height:30px;flex:none;margin:0}
   .anahtar input{opacity:0;width:0;height:0;position:absolute}
   .anahtar span{position:absolute;inset:0;background:var(--cizgi);border-radius:999px;transition:.2s}
-  .anahtar span:after{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .anahtar span:after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
   .anahtar input:checked+span{background:var(--vurgu)}.anahtar input:checked+span:after{transform:translateX(18px)}
-  .btn{width:100%;min-height:56px;border-radius:14px;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--vurgu);color:#fff;margin-top:12px}
-  .btn:disabled{opacity:.45}
-  .btn:active{transform:scale(.98)}
-  .ikili{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-  .ikincil{min-height:44px;border-radius:12px;background:transparent;border:1.5px solid var(--cizgi);font-weight:700;font-size:14px}
-  .ara{margin-bottom:10px}
-  .oge{display:flex;align-items:center;gap:10px;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:10px 10px 10px 12px;margin-bottom:8px}
-  .oge .ik{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--vurgu-acik);color:var(--vurgu);flex:none}
-  .oge .ik svg{width:20px;height:20px}
-  .oge .ic{flex:1;min-width:0}
-  .oge .ad{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .oge .alt{font-size:12px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .oge .yaz{background:var(--vurgu);color:#fff;border-radius:10px;padding:10px 14px;font-weight:800;font-size:14px}
-  .oge .menu{background:none;color:var(--soluk);padding:8px 6px;font-size:20px;line-height:1}
-  .bos{text-align:center;color:var(--soluk);padding:30px 10px}
-  .okunan{margin-top:12px}
-  .kayit{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px;word-break:break-all}
-  .kayit b{font-size:11px;color:var(--soluk);text-transform:uppercase;display:block}
-  nav{position:fixed;left:0;right:0;bottom:0;background:var(--kart);border-top:1px solid var(--cizgi);display:grid;grid-template-columns:repeat(3,1fr);
-      padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
-  nav button{background:none;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--soluk)}
-  nav button svg{width:22px;height:22px}
-  nav button.acik{color:var(--vurgu)}
-  /* yazma katmanı */
-  .katman{position:fixed;inset:0;background:rgba(10,10,9,.72);display:none;align-items:flex-end;justify-content:center;z-index:10}
-  .katman.acik{display:flex}
-  .sayfa-alt{width:100%;max-width:520px;background:var(--kart);border-radius:24px 24px 0 0;padding:26px 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
-  .halka{width:110px;height:110px;margin:4px auto 16px;border-radius:50%;display:grid;place-items:center;background:var(--vurgu-acik);color:var(--vurgu);position:relative}
-  .halka svg{width:52px;height:52px}
+  .anahtar.tehlike input:checked+span{background:var(--hata)}
+
+  /* iPhone yönergesi */
+  .adimlar{margin-top:14px;background:var(--vurgu-acik);border-radius:14px;padding:14px 14px 12px}
+  .adimlar h3{margin:0 0 10px;font-size:14.5px;color:var(--vurgu)}
+  .adimlar ol{margin:0;padding:0;list-style:none;counter-reset:a}
+  .adimlar li{counter-increment:a;display:flex;gap:10px;font-size:14px;padding:5px 0}
+  .adimlar li:before{content:counter(a);flex:none;width:22px;height:22px;border-radius:50%;background:var(--vurgu);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+  .adimlar b{font-weight:700}
+  .adimlar a{color:var(--vurgu);font-weight:650;font-size:13.5px;display:inline-block;margin-top:8px}
+
+  /* Geçmiş */
+  .gecmis{margin-top:28px}
+  .gecmis-ust{display:flex;align-items:center;justify-content:space-between}
+  .ara{margin-bottom:8px}
+  .liste{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:var(--r);overflow:hidden}
+  .oge{display:flex;align-items:center;gap:12px;padding:11px 8px 11px 14px}
+  .oge+.oge{border-top:1px solid var(--cizgi)}
+  .oge .ik{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--vurgu-acik);color:var(--vurgu);flex:none}
+  .oge .ik svg{width:19px;height:19px}
+  .oge .ic{flex:1;min-width:0;text-align:left}
+  .oge .ad{font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .oge .alt{font-size:12.5px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .oge .sag{display:flex;align-items:center;gap:2px}
+  .mini{height:36px;padding:0 12px;border-radius:10px;background:var(--vurgu);color:#fff;font-weight:700;font-size:13.5px}
+  .mini.acik{background:var(--vurgu-acik);color:var(--vurgu)}
+  .sil{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--soluk)}
+  .sil svg{width:18px;height:18px}
+  .bos{text-align:center;color:var(--soluk);font-size:14px;padding:22px 16px}
+  .daha{width:100%;padding:12px;font-size:14px;font-weight:650;color:var(--vurgu);border-top:1px solid var(--cizgi)}
+
+  /* Alt sayfalar */
+  .perde{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:10;animation:sol .2s}
+  .perde.acik{display:flex}
+  @keyframes sol{from{opacity:0}to{opacity:1}}
+  @keyframes cik{from{transform:translateY(40px)}to{transform:none}}
+  .sayfa{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--yuzey);border-radius:22px 22px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));animation:cik .22s ease-out}
+  .tutamac{width:38px;height:5px;border-radius:3px;background:var(--cizgi);margin:0 auto 14px}
+  .sayfa h2{font-size:18px;margin:0 0 4px}
+  .sayfa .ipucu{margin-bottom:12px}
+  .liste-menu button{width:100%;display:flex;align-items:center;gap:12px;padding:14px 4px;font-size:15.5px;font-weight:600;text-align:left}
+  .liste-menu button+button{border-top:1px solid var(--cizgi)}
+  .liste-menu svg{width:22px;height:22px;color:var(--vurgu);flex:none}
+  .liste-menu small{display:block;font-weight:400;font-size:12.5px;color:var(--soluk)}
+  .kapat{width:100%;min-height:50px;border-radius:14px;background:var(--alan);font-weight:700;font-size:15px;margin-top:12px}
+
+  .yaziliyor{text-align:center;padding-top:6px}
+  .halka{width:108px;height:108px;margin:8px auto 18px;border-radius:50%;display:grid;place-items:center;background:var(--vurgu-acik);color:var(--vurgu);position:relative}
+  .halka svg{width:50px;height:50px}
   .halka.bekle:before,.halka.bekle:after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--vurgu);opacity:0;animation:dalga 1.8s infinite}
   .halka.bekle:after{animation-delay:.9s}
   @keyframes dalga{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.5);opacity:0}}
-  .halka.ok{background:#dff3e7;color:var(--iyi)}.halka.hata{background:#fbe4e2;color:var(--hata)}
-  .k-baslik{font-size:19px;font-weight:800;margin:0 0 4px}
-  .k-alt{color:var(--soluk);font-size:14px;margin:0 0 4px;word-break:break-all}
-  .sayac{font-size:13px;font-weight:700;color:var(--vurgu);margin-top:6px;min-height:18px}
-  .durdur{margin-top:16px;width:100%;min-height:50px;border-radius:14px;background:var(--bg);font-weight:800;font-size:15px}
-  .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:#1c1b19;color:#fff;padding:11px 16px;border-radius:999px;
-         font-size:14px;font-weight:600;transition:.25s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+  .halka.ok{background:var(--iyi-acik);color:var(--iyi)}.halka.hata{background:var(--hata-acik);color:var(--hata)}
+  .k-baslik{font-size:20px;font-weight:750;margin:0 0 4px}
+  .k-alt{color:var(--soluk);font-size:14px;margin:0;word-break:break-all}
+  .sayac{font-size:14px;font-weight:700;color:var(--vurgu);margin-top:10px;min-height:20px}
+  .kayit{background:var(--alan);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;word-break:break-all;text-align:left}
+  .kayit b{font-size:11px;color:var(--soluk);text-transform:uppercase;letter-spacing:.4px;display:block}
+  .kayit a{color:var(--vurgu)}
+
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;background:#1c1b19;color:#fff;padding:12px 18px;border-radius:999px;
+         font-size:14.5px;font-weight:600;transition:.25s;pointer-events:none;z-index:30;max-width:90vw;text-align:center}
   .toast.goster{opacity:1;transform:translate(-50%,0)}
-  h2{font-size:15px;margin:18px 0 8px}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="sar">
-  <header><h1>NFC Yazıcı</h1><span class="rozet" id="rozet">NFC hazır</span></header>
-  <div class="bilgi" id="destekYok" hidden>Bu tarayıcı karta yazamıyor. Android telefonda <b>Chrome</b> ile aç (iPhone'da web'den NFC yazma yok). Yine de linki hazırlayıp kopyalayabilirsin.</div>
+  <header>
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 8.3a6 6 0 0 1 0 7.4M10 6a10 10 0 0 1 0 12M14 4a14 14 0 0 1 0 16"/></svg></div>
+    <h1>NFC Kart</h1>
+    <button class="ikon-btn" id="menuBtn" aria-label="Menü"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </header>
 
-  <!-- YAZ -->
-  <section class="bolum acik" id="b-yaz">
-    <div class="turler" id="turler"></div>
-    <div class="kart">
-      <div class="alan"><label for="ad">Firma / etiket (geçmişte görünür)</label><input id="ad" placeholder="ör. Altın Sarayı" autocomplete="off"></div>
-      <div id="alanlar"></div>
-      <div class="onizle" id="onizle"><b>Karta yazılacak</b><span id="url">—</span></div>
-      <div class="boy" id="boy"></div>
-      <div style="margin-top:10px">
-        <div class="secenek"><div>Seri yazma<small>Aynı linki arka arkaya birden çok karta yaz</small></div>
-          <label class="anahtar"><input type="checkbox" id="seri"><span></span></label></div>
-        <div class="secenek"><div>Yazınca kilitle<small>Kart bir daha değiştirilemez. Geri alınamaz.</small></div>
-          <label class="anahtar"><input type="checkbox" id="kilit"><span></span></label></div>
+  <p class="baslik">Kart türü</p>
+  <div class="turler" id="turler" role="group" aria-label="Kart türü"></div>
+
+  <div class="kutu">
+    <div id="alanlar"></div>
+    <div class="alan"><label for="ad">Firma adı <small>(isteğe bağlı, listede görünür)</small></label><input id="ad" placeholder="ör. Altın Sarayı" autocomplete="off"></div>
+
+    <div class="sonuc">
+      <div class="sonuc-ust"><span>Karta yazılacak link</span><em class="etiket" id="boy" hidden></em></div>
+      <div class="url bos" id="url">Bilgileri girince burada görünür</div>
+    </div>
+
+    <!-- Android: doğrudan yazma -->
+    <div id="androidEylem" hidden>
+      <button class="btn" id="yazBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 8.3a6 6 0 0 1 0 7.4M10 6a10 10 0 0 1 0 12M14 4a14 14 0 0 1 0 16"/></svg>Karta yaz</button>
+      <div class="ikili">
+        <button class="ikincil" id="kopBtn" disabled></button>
+        <button class="ikincil" id="testBtn" disabled></button>
       </div>
-      <button class="btn" id="yazBtn" disabled>Karta yaz</button>
-      <div class="ikili"><button class="ikincil" id="acBtn">Linki aç (test)</button><button class="ikincil" id="kopBtn">Linki kopyala</button></div>
+      <div class="secenekler">
+        <div class="secenek"><div>Seri yazma<small>Aynı linki arka arkaya birçok karta yaz</small></div>
+          <label class="anahtar"><input type="checkbox" id="seri"><span></span></label></div>
+        <div class="secenek"><div>Yazınca kilitle<small>Kart bir daha değiştirilemez</small></div>
+          <label class="anahtar tehlike"><input type="checkbox" id="kilit"><span></span></label></div>
+      </div>
     </div>
-  </section>
 
-  <!-- GEÇMİŞ -->
-  <section class="bolum" id="b-gecmis">
-    <input class="ara" id="ara" placeholder="Ara: firma, link, IBAN…" autocomplete="off">
-    <div id="liste"></div>
-    <div class="ikili" style="margin-top:14px"><button class="ikincil" id="yedekAl">Yedek indir</button><button class="ikincil" id="yedekYukle">Yedek yükle</button></div>
-    <input type="file" id="dosya" accept="application/json,.json" hidden>
-  </section>
+    <!-- iPhone ve diğerleri: kopyala + NFC Tools -->
+    <div id="iosEylem" hidden>
+      <button class="btn" id="iosKopBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Linki kopyala</button>
+      <div class="ikili">
+        <button class="ikincil" id="paylasBtn" disabled></button>
+        <button class="ikincil" id="iosTestBtn" disabled></button>
+      </div>
+      <div class="adimlar" id="adimlar">
+        <h3 id="adimBaslik">NFC Tools ile karta yaz</h3>
+        <ol>
+          <li><span>Yukarıdan <b>Linki kopyala</b>'ya dokun.</span></li>
+          <li><span><b>NFC Tools</b> uygulamasını aç → <b>Yaz</b> → <b>Kayıt ekle</b> → <b>URL / URI</b>.</span></li>
+          <li><span>Kutuya basılı tut → <b>Yapıştır</b> → <b>Tamam</b>.</span></li>
+          <li><span><b>Yaz</b>'a bas, kartı telefonun <b>üst arka kısmına</b> tut.</span></li>
+        </ol>
+        <a href="https://apps.apple.com/tr/app/nfc-tools/id1252962749" target="_blank" rel="noopener">NFC Tools yüklü değil mi? App Store'dan indir →</a>
+      </div>
+    </div>
+  </div>
 
-  <!-- OKU / AYARLAR -->
-  <section class="bolum" id="b-oku">
-    <div class="kart">
-      <b>Kartı kontrol et</b>
-      <div class="ipucu">Karta ne yazılı olduğunu görmek için.</div>
-      <button class="btn" id="okuBtn">Kartı oku</button>
-      <div class="okunan" id="okunan"></div>
-    </div>
-    <h2>Ayarlar</h2>
-    <div class="kart">
-      <div class="alan"><label for="ibanAdres">IBAN sayfasının adresi</label><input id="ibanAdres" inputmode="url" autocomplete="off">
-        <div class="ipucu">IBAN kartları bu adrese yönlenir. Kart yazmaya başladıktan sonra değiştirme.</div></div>
-    </div>
+  <section class="gecmis">
+    <div class="gecmis-ust"><p class="baslik">Son kartlar</p></div>
+    <input class="ara" id="ara" placeholder="Ara: firma, link, IBAN…" autocomplete="off" hidden>
+    <div class="liste" id="liste"></div>
   </section>
 </div>
 
-<nav>
-  <button class="acik" data-b="yaz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8.3a6 6 0 0 1 0 7.4M9.5 6a10 10 0 0 1 0 12M13 4a14 14 0 0 1 0 16M17 2.5a17 17 0 0 1 0 19"/></svg>Yaz</button>
-  <button data-b="gecmis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Geçmiş</button>
-  <button data-b="oku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 7h6M9 11h6M9 15h3"/></svg>Oku / Ayar</button>
-</nav>
+<!-- Menü -->
+<div class="perde" id="menuPerde">
+  <div class="sayfa">
+    <div class="tutamac"></div>
+    <div class="liste-menu">
+      <button id="okuBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 7h6M9 11h6M9 15h3"/></svg><span>Kartı oku<small>Kartta ne yazılı olduğunu kontrol et</small></span></button>
+      <button id="yedekAl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Yedek indir<small>Kart listesini dosya olarak kaydet</small></span></button>
+      <button id="yedekYukle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg><span>Yedek yükle<small>Başka telefondan aldığın yedeği ekle</small></span></button>
+      <button id="ayarBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>IBAN sayfası adresi<small>Gelişmiş ayar</small></span></button>
+    </div>
+    <button class="kapat" data-kapat>Kapat</button>
+  </div>
+</div>
 
-<div class="katman" id="katman">
-  <div class="sayfa-alt">
+<!-- Ayar -->
+<div class="perde" id="ayarPerde">
+  <div class="sayfa">
+    <div class="tutamac"></div>
+    <h2>IBAN sayfası adresi</h2>
+    <p class="ipucu">IBAN kartları bu adrese yönlenir. Kart dağıtmaya başladıktan sonra değiştirme, eski kartlar çalışmaz.</p>
+    <input id="ibanAdres" inputmode="url" autocomplete="off" spellcheck="false">
+    <button class="btn" id="ayarKaydet">Kaydet</button>
+    <button class="kapat" data-kapat>Vazgeç</button>
+  </div>
+</div>
+
+<!-- Yazma / okuma -->
+<div class="perde" id="nfcPerde">
+  <div class="sayfa yaziliyor">
+    <div class="tutamac"></div>
     <div class="halka bekle" id="halka"></div>
     <p class="k-baslik" id="kBaslik">Kartı yaklaştır</p>
     <p class="k-alt" id="kAlt"></p>
     <div class="sayac" id="sayac"></div>
-    <button class="durdur" id="durdur">Durdur</button>
+    <div id="okunan"></div>
+    <button class="kapat" id="durdur">Durdur</button>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+
+<input type="file" id="dosya" accept="application/json,.json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -162,38 +270,41 @@
   var IK = {
     google:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/></svg>',
     instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
-    site:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
     whatsapp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.2z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg>',
     iban:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>',
     diger:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
-    nfc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8.3a6 6 0 0 1 0 7.4M9.5 6a10 10 0 0 1 0 12M13 4a14 14 0 0 1 0 16M17 2.5a17 17 0 0 1 0 19"/></svg>',
+    nfc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8.3a6 6 0 0 1 0 7.4M10 6a10 10 0 0 1 0 12M14 4a14 14 0 0 1 0 16M18 2.5a17 17 0 0 1 0 19"/></svg>',
     tik:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    kopya:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+    ac:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    paylas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>',
+    cop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
   };
 
-  /* ---------- Türler ---------- */
+  /* ---------- Kart türleri ---------- */
+  // "site" eski kayıtlar için duruyor; ekranda "Link" altında birleşti.
   var TURLER = {
-    google:{ad:'Google Yorum', alanlar:[{k:'link',e:'Google yorum linki veya Place ID',ph:'g.page/r/... veya ChIJ...',url:1,
-              ip:'İşletme Profili → "Yorum iste" → linki kopyala. Place ID (ChIJ ile başlar) da olur.'}],
+    google:{ad:'Google', uzun:'Google Yorum', alanlar:[{k:'link',e:'Google yorum linki',ph:'g.page/r/… veya Place ID',url:1,
+              ip:'İşletme Profili → "Yorum iste" → linki kopyala. ChIJ… ile başlayan Place ID de olur.'}],
             yap:function(v){ var s=v.link.trim(); if(!s) return null;
               if(/^ChIJ[\w-]+$/.test(s)) return 'https://search.google.com/local/writereview?placeid='+s;
               return linkDuzelt(s); }},
-    instagram:{ad:'Instagram', alanlar:[{k:'kullanici',e:'Kullanıcı adı veya link',ph:'@firma veya instagram.com/firma',url:1}],
+    instagram:{ad:'Instagram', uzun:'Instagram', alanlar:[{k:'kullanici',e:'Kullanıcı adı veya profil linki',ph:'@firma',url:1}],
             yap:function(v){ var s=v.kullanici.trim(); if(!s) return null;
               if(/instagram\.com/i.test(s)) return linkDuzelt(s);
               s=s.replace(/^@/,'').replace(/[^\w.]/g,''); return s?'https://www.instagram.com/'+s+'/':null; }},
-    site:{ad:'Site', alanlar:[{k:'link',e:'Site adresi',ph:'firma.com',url:1}],
-            yap:function(v){ return v.link.trim()?linkDuzelt(v.link):null; }},
-    whatsapp:{ad:'WhatsApp', alanlar:[{k:'tel',e:'Telefon',ph:'0532 000 00 00',tel:1},{k:'mesaj',e:'Hazır mesaj (isteğe bağlı)',ph:'Merhaba, bilgi almak istiyorum'}],
+    whatsapp:{ad:'WhatsApp', uzun:'WhatsApp', alanlar:[{k:'tel',e:'Telefon numarası',ph:'0532 000 00 00',tel:1},{k:'mesaj',e:'Hazır mesaj',ph:'Merhaba, bilgi almak istiyorum',ops:1}],
             yap:function(v){ var t=telDuzelt(v.tel); if(!t) return null;
               return 'https://wa.me/'+t+(v.mesaj.trim()?'?text='+encodeURIComponent(v.mesaj.trim()):''); }},
-    iban:{ad:'IBAN', alanlar:[{k:'iban',e:'IBAN',ph:'TR00 0000 0000 0000 0000 0000 00',iban:1},{k:'sahip',e:'Hesap sahibi / firma adı',ph:'ÖRNEK KUYUMCULUK LTD. ŞTİ.'},{k:'banka',e:'Banka (isteğe bağlı)',ph:'Ziraat Bankası'}],
+    iban:{ad:'IBAN', uzun:'IBAN', alanlar:[{k:'iban',e:'IBAN',ph:'TR00 0000 0000 0000 0000 0000 00',iban:1},{k:'sahip',e:'Hesap sahibi',ph:'ÖRNEK KUYUMCULUK LTD. ŞTİ.'},{k:'banka',e:'Banka',ph:'Ziraat Bankası',ops:1}],
             yap:function(v){ var i=ibanTemiz(v.iban); if(!i) return null;
               var p=new URLSearchParams(); p.set('i',i); if(v.sahip.trim()) p.set('a',v.sahip.trim()); if(v.banka.trim()) p.set('b',v.banka.trim());
               return ibanAdres()+'?'+p.toString(); }},
-    diger:{ad:'Diğer link', alanlar:[{k:'link',e:'Herhangi bir link',ph:'https://...',url:1,ip:'Konum, menü, katalog, YouTube vb.'}],
+    diger:{ad:'Link', uzun:'Link', alanlar:[{k:'link',e:'Link',ph:'firma.com veya https://…',url:1,ip:'Web sitesi, konum, menü, katalog, YouTube…'}],
             yap:function(v){ return v.link.trim()?linkDuzelt(v.link):null; }}
   };
+  TURLER.site={ad:'Site', uzun:'Site', gizli:1, alanlar:TURLER.diger.alanlar, yap:TURLER.diger.yap};
 
   function linkDuzelt(s){ s=String(s).trim(); if(!s) return null;
     if(!/^[a-z][a-z0-9+.-]*:/i.test(s)) s='https://'+s.replace(/^\/+/,'');
@@ -211,14 +322,24 @@
     var r=iban.slice(4)+iban.slice(0,4), k=0;
     for(var i=0;i<r.length;i++){ var c=r.charCodeAt(i), v=c>=65?String(c-55):r[i]; for(var j=0;j<v.length;j++) k=(k*10+ +v[j])%97; }
     return k===1; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
-  /* ---------- Depolama ---------- */
+  /* ---------- Depolama (eski sürümle uyumlu) ---------- */
   var ANAHTAR='nfcYazici.v1';
   function oku(k,v){ try{ var x=localStorage.getItem(ANAHTAR+'.'+k); return x?JSON.parse(x):v; }catch(e){ return v; } }
-  function yaz(k,v){ try{ localStorage.setItem(ANAHTAR+'.'+k, JSON.stringify(v)); }catch(e){} }
+  function kaydet(k,v){ try{ localStorage.setItem(ANAHTAR+'.'+k, JSON.stringify(v)); }catch(e){} }
   var VARSAYILAN_IBAN='https://kadirklnc0.github.io/kart/';
-  function ibanAdres(){ var a=(oku('ibanAdres','')||VARSAYILAN_IBAN).trim(); return a; }
+  function ibanAdres(){ return (oku('ibanAdres','')||VARSAYILAN_IBAN).trim(); }
   var gecmis = oku('gecmis', []);
+
+  /* ---------- Cihaz ---------- */
+  var nfcVar=('NDEFReader' in window);
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  $('androidEylem').hidden=!nfcVar; $('iosEylem').hidden=nfcVar; $('okuBtn').hidden=!nfcVar;
+  if(!nfcVar && !ios){ $('adimBaslik').textContent='Bu tarayıcı karta yazamıyor'; }
+  $('kopBtn').innerHTML=IK.kopya+'Kopyala'; $('testBtn').innerHTML=IK.ac+'Linki dene';
+  $('paylasBtn').innerHTML=IK.paylas+'Paylaş'; $('iosTestBtn').innerHTML=IK.ac+'Linki dene';
+  if(!navigator.share) $('paylasBtn').hidden=true, $('paylasBtn').parentNode.style.gridTemplateColumns='1fr';
 
   /* ---------- NDEF boyutu (yaklaşık) ---------- */
   var ONEKLER=['','http://www.','https://www.','http://','https://'];
@@ -228,174 +349,204 @@
     var yuk=1+govde, kayit=3+1+yuk+(yuk>255?3:0);
     return kayit+(kayit>254?4:2)+1; }
 
-  /* ---------- Arayüz: yaz sekmesi ---------- */
-  var secili=oku('sonTur','google'), deger={};
+  /* ---------- Form ---------- */
+  var secili=oku('sonTur','google'); if(secili==='site') secili='diger'; if(!TURLER[secili]) secili='google';
+  var deger={}, aktifUrl=null;
+
   function turleriCiz(){
-    $('turler').innerHTML=Object.keys(TURLER).map(function(k){
-      return '<button class="tur'+(k===secili?' secili':'')+'" data-t="'+k+'">'+IK[k]+TURLER[k].ad+'</button>'; }).join('');
+    $('turler').innerHTML=Object.keys(TURLER).filter(function(k){ return !TURLER[k].gizli; }).map(function(k){
+      return '<button class="tur" aria-pressed="'+(k===secili)+'" data-t="'+k+'">'+IK[k]+TURLER[k].ad+'</button>'; }).join('');
   }
-  $('turler').onclick=function(e){ var b=e.target.closest('.tur'); if(!b) return; secili=b.dataset.t; yaz('sonTur',secili); deger={}; turleriCiz(); alanlariCiz(); };
+  $('turler').onclick=function(e){ var b=e.target.closest('.tur'); if(!b||b.dataset.t===secili) return;
+    secili=b.dataset.t; kaydet('sonTur',secili); deger={}; turleriCiz(); alanlariCiz();
+    var ilk=$('alanlar').querySelector('input'); if(ilk && !('ontouchstart' in window)) ilk.focus(); };
 
   function alanlariCiz(){
     var t=TURLER[secili];
     $('alanlar').innerHTML=t.alanlar.map(function(a){
-      var tip=a.tel?'tel':(a.url?'url':'text'), im=a.tel?'tel':(a.url?'url':'text');
-      return '<div class="alan"><label for="f-'+a.k+'">'+a.e+'</label>'+
-        '<div class="yapistir"><input id="f-'+a.k+'" data-k="'+a.k+'" type="'+tip+'" inputmode="'+im+'" placeholder="'+a.ph+'" autocomplete="off" autocapitalize="'+(a.iban?'characters':'off')+'" spellcheck="false">'+
-        (a.url||a.iban?'<button class="kucuk" data-yap="'+a.k+'">Yapıştır</button>':'')+'</div>'+
-        '<div class="ipucu" id="ip-'+a.k+'">'+(a.ip||'')+'</div></div>';
+      var tip=a.tel?'tel':(a.url?'url':'text'), yap=a.url||a.iban;
+      return '<div class="alan"><label for="f-'+a.k+'">'+a.e+(a.ops?' <small>(isteğe bağlı)</small>':'')+'</label>'+
+        '<div class="girdi'+(yap?' yap':'')+'"><input id="f-'+a.k+'" data-k="'+a.k+'" type="'+tip+'" inputmode="'+tip+'" placeholder="'+esc(a.ph)+'" autocomplete="off" autocorrect="off" autocapitalize="'+(a.iban?'characters':'off')+'" spellcheck="false">'+
+        (yap?'<button class="yapistir" type="button" data-yap="'+a.k+'">Yapıştır</button>':'')+'</div>'+
+        '<div class="ipucu" id="ip-'+a.k+'">'+esc(a.ip||'')+'</div></div>';
     }).join('');
-    t.alanlar.forEach(function(a){ var el=$('f-'+a.k); el.value=deger[a.k]||''; });
+    t.alanlar.forEach(function(a){ $('f-'+a.k).value=deger[a.k]||''; });
     guncelle();
   }
   $('alanlar').addEventListener('input',function(e){ if(e.target.dataset.k){ deger[e.target.dataset.k]=e.target.value; guncelle(); } });
-  $('alanlar').addEventListener('click',function(e){ var k=e.target.dataset && e.target.dataset.yap; if(!k) return;
-    if(!navigator.clipboard||!navigator.clipboard.readText){ $('f-'+k).focus(); return; }
-    navigator.clipboard.readText().then(function(m){ $('f-'+k).value=m.trim(); deger[k]=m.trim(); guncelle(); },function(){ $('f-'+k).focus(); }); });
-  $('ad').addEventListener('input',function(){});
+  $('alanlar').addEventListener('click',function(e){ var b=e.target.closest('[data-yap]'); if(!b) return; var k=b.dataset.yap, el=$('f-'+k);
+    if(!navigator.clipboard||!navigator.clipboard.readText){ el.focus(); toast('Kutuya basılı tutup Yapıştır de'); return; }
+    navigator.clipboard.readText().then(function(m){ el.value=m.trim(); deger[k]=el.value; guncelle(); },function(){ el.focus(); toast('Kutuya basılı tutup Yapıştır de'); }); });
 
-  var aktifUrl=null;
   function degerler(){ var v={}; TURLER[secili].alanlar.forEach(function(a){ v[a.k]=deger[a.k]||''; }); return v; }
   function guncelle(){
-    var v=degerler(), url=null, sorun='';
+    var v=degerler(), url=null, sorun=false;
     try{ url=TURLER[secili].yap(v); }catch(e){ url=null; }
     if(secili==='iban'){
       var ip=$('ip-iban'), i=ibanTemiz(v.iban);
       if(!i){ ip.className='ipucu'; ip.textContent=''; }
-      else if(ibanGecerli(i)){ ip.className='ipucu iyi'; ip.textContent='✓ Geçerli IBAN · '+ibanGrup(i); }
-      else { ip.className='ipucu hata'; ip.textContent='✗ IBAN hatalı ('+i.length+' hane). TR IBAN 26 hane olmalı.'; sorun='iban'; }
+      else if(ibanGecerli(i)){ ip.className='ipucu iyi'; ip.textContent='✓ Geçerli IBAN'; }
+      else { ip.className='ipucu hata'; ip.textContent=(i.indexOf('TR')===0&&i.length!==26)?'IBAN '+i.length+' hane, 26 olmalı':'IBAN hatalı, kontrol et'; sorun=true; }
     }
-    if(secili==='whatsapp'){ var ipt=$('ip-tel'); var t=telDuzelt(v.tel);
-      ipt.className='ipucu'+(v.tel&&!t?' hata':''); ipt.textContent=v.tel?(t?'+'+t:'Numara eksik'):''; }
-    aktifUrl = (url && !sorun) ? url : null;
-    $('url').textContent = aktifUrl || '—';
+    if(secili==='whatsapp'){ var ipt=$('ip-tel'), t=telDuzelt(v.tel);
+      ipt.className='ipucu'+(v.tel&&!t?' hata':' iyi'); ipt.textContent=v.tel?(t?'✓ +'+t:'Numara eksik'):''; }
+    aktifUrl=(url && !sorun) ? url : null;
+    var u=$('url'); u.textContent=aktifUrl||'Bilgileri girince burada görünür'; u.classList.toggle('bos',!aktifUrl);
     var by=$('boy');
-    if(aktifUrl){ var n=ndefBoy(aktifUrl);
-      if(n<=144){ by.style.color='var(--iyi)'; by.textContent=n+' bayt · NTAG213 ve üstü kartlara sığar'; }
-      else if(n<=504){ by.style.color='var(--uyari)'; by.textContent=n+' bayt · NTAG213 kartlara sığmaz, NTAG215/216 gerekir'; }
-      else { by.style.color='var(--hata)'; by.textContent=n+' bayt · Çok uzun, sadece NTAG216 (888 bayt)'; }
-    } else by.textContent='';
-    $('yazBtn').disabled=!aktifUrl;
+    if(aktifUrl){ var n=ndefBoy(aktifUrl); by.hidden=false;
+      if(n<=144){ by.className='etiket'; by.textContent='Her karta sığar'; by.title=n+' bayt'; }
+      else if(n<=504){ by.className='etiket uyari'; by.textContent='NTAG215 gerekir'; by.title=n+' bayt'; }
+      else { by.className='etiket hata'; by.textContent='Çok uzun'; by.title=n+' bayt'; }
+    } else by.hidden=true;
+    ['yazBtn','kopBtn','testBtn','iosKopBtn','paylasBtn','iosTestBtn'].forEach(function(id){ $(id).disabled=!aktifUrl; });
   }
+  function etiketAdi(){ return $('ad').value.trim()||ozet(secili,degerler()); }
+  function ozet(tur,v){
+    if(tur==='iban') return v.sahip||ibanGrup(v.iban);
+    if(tur==='whatsapp') return v.tel;
+    if(tur==='instagram') return '@'+String(v.kullanici).replace(/^@/,'').replace(/.*instagram\.com\//i,'').replace(/[\/?].*$/,'');
+    try{ return new URL(linkDuzelt(v.link)).hostname.replace(/^www\./,''); }catch(e){ return TURLER[tur].uzun; } }
+
+  /* ---------- Kopyala / paylaş ---------- */
+  function kopyala(metin){
+    function yedek(){ var ta=document.createElement('textarea'); ta.value=metin; ta.setAttribute('readonly','');
+      ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,9999);
+      var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} document.body.removeChild(ta);
+      return ok?Promise.resolve():Promise.reject(); }
+    return (navigator.clipboard&&window.isSecureContext ? navigator.clipboard.writeText(metin).catch(yedek) : yedek());
+  }
+  function butonTamam(btn,metin){ var eski=btn.innerHTML; btn.classList.add('tamam'); btn.innerHTML=IK.tik+metin;
+    clearTimeout(btn._z); btn._z=setTimeout(function(){ btn.classList.remove('tamam'); btn.innerHTML=eski; },1800); }
+
+  $('iosKopBtn').onclick=function(){ if(!aktifUrl) return; var b=this;
+    kopyala(aktifUrl).then(function(){ if(navigator.vibrate) navigator.vibrate(30); butonTamam(b,'Kopyalandı · NFC Tools\'a geç');
+      gecmiseEkle({tur:secili,ad:etiketAdi(),girdi:degerler(),url:aktifUrl},true); },function(){ window.prompt('Kopyala:',aktifUrl); }); };
+  $('kopBtn').onclick=function(){ if(!aktifUrl) return; kopyala(aktifUrl).then(function(){ toast('Link kopyalandı'); },function(){ window.prompt('Kopyala:',aktifUrl); }); };
+  $('paylasBtn').onclick=function(){ if(aktifUrl&&navigator.share) navigator.share({url:aktifUrl}).catch(function(){}); };
+  $('testBtn').onclick=$('iosTestBtn').onclick=function(){ if(aktifUrl) window.open(aktifUrl,'_blank','noopener'); };
+
+  /* ---------- Alt sayfalar ---------- */
+  function ac(id){ $(id).classList.add('acik'); }
+  function kapa(id){ $(id).classList.remove('acik'); }
+  document.querySelectorAll('.perde').forEach(function(p){
+    p.addEventListener('click',function(e){ if(e.target===p || e.target.hasAttribute('data-kapat')){ if(p.id==='nfcPerde') nfcKapat(); else kapa(p.id); } }); });
+  $('menuBtn').onclick=function(){ ac('menuPerde'); };
+  $('ayarBtn').onclick=function(){ kapa('menuPerde'); $('ibanAdres').value=ibanAdres(); ac('ayarPerde'); };
+  $('ayarKaydet').onclick=function(){ var v=$('ibanAdres').value.trim();
+    if(v && !/\/$/.test(v) && v.indexOf('?')<0 && !/\.html?$/.test(v)) v+='/';
+    kaydet('ibanAdres',v||VARSAYILAN_IBAN); kapa('ayarPerde'); guncelle(); toast('Kaydedildi'); };
 
   /* ---------- NFC ---------- */
-  var destek=('NDEFReader' in window);
-  if(!destek){ $('rozet').textContent='NFC yok'; $('rozet').classList.add('yok'); $('destekYok').hidden=false; }
   var iptal=null;
-
-  function katman(durum, baslik, alt){
-    var h=$('halka'); h.className='halka '+(durum==='bekle'?'bekle':durum); h.innerHTML=durum==='ok'?IK.tik:durum==='hata'?IK.x:IK.nfc;
-    $('kBaslik').textContent=baslik; $('kAlt').textContent=alt||''; $('katman').classList.add('acik'); }
-  function kapat(){ if(iptal){ iptal.abort(); iptal=null; } $('katman').classList.remove('acik'); }
-  $('durdur').onclick=kapat;
-
+  function nfcDurum(durum,baslik,alt){
+    var h=$('halka'); h.className='halka '+durum; h.innerHTML=durum==='ok'?IK.tik:durum==='hata'?IK.x:IK.nfc;
+    $('kBaslik').textContent=baslik; $('kAlt').textContent=alt||''; ac('nfcPerde'); }
+  function nfcKapat(){ if(iptal){ iptal.abort(); iptal=null; } kapa('nfcPerde'); }
+  $('durdur').onclick=nfcKapat;
   function hataMetni(e){
     var n=e&&e.name;
     if(n==='NotAllowedError') return 'NFC izni verilmedi. Telefonda NFC açık mı, siteye izin verdin mi?';
-    if(n==='NotSupportedError') return 'Bu cihazda NFC yok ya da kapalı. Ayarlar → Bağlantılar → NFC\'yi aç.';
+    if(n==='NotSupportedError') return 'NFC kapalı. Ayarlar → Bağlantılar → NFC\'yi aç.';
     if(n==='NotReadableError') return 'Kart okunamadı. Kartı biraz daha uzun tut, tekrar dene.';
     if(n==='NetworkError') return 'Kart erken çekildi ya da kilitli. Tekrar dene.';
     if(n==='InvalidStateError') return 'Önceki işlem bitmedi, tekrar dene.';
     return (e&&e.message)||'Bilinmeyen hata'; }
-
-  function bekle(ms,signal){ return new Promise(function(r){ var z=setTimeout(r,ms); if(signal) signal.addEventListener('abort',function(){ clearTimeout(z); r(); }); }); }
+  function bekle(ms,s){ return new Promise(function(r){ var z=setTimeout(r,ms); s.addEventListener('abort',function(){ clearTimeout(z); r(); }); }); }
 
   function karteYaz(kayit){
-    if(!destek){ toast('Bu tarayıcı NFC yazamıyor. Android + Chrome gerekli.'); return; }
+    if(!nfcVar){ toast('Bu telefon karta yazamıyor'); return; }
     var seri=$('seri').checked, kilit=$('kilit').checked, url=kayit.url, adet=0;
-    if(kilit && !confirm('Kart yazıldıktan sonra KİLİTLENECEK ve bir daha değiştirilemeyecek. Devam?')) return;
-    var ndef=new NDEFReader(); iptal=new AbortController(); var sinyal=iptal.signal;
-    katman('bekle','Kartı yaklaştır', (kayit.ad?kayit.ad+' · ':'')+url); $('sayac').textContent=seri?'Seri mod açık':'';
+    if(kilit && !confirm('Kart yazıldıktan sonra KİLİTLENECEK, bir daha değiştirilemeyecek. Devam edilsin mi?')) return;
+    var ndef=new NDEFReader(); iptal=new AbortController(); var s=iptal.signal;
+    $('okunan').innerHTML=''; $('durdur').textContent='Durdur';
+    nfcDurum('bekle','Kartı telefonun arkasına tut',(kayit.ad?kayit.ad+' · ':'')+url); $('sayac').textContent=seri?'Seri yazma açık':'';
     (function dongu(){
-      ndef.write({records:[{recordType:'url',data:url}]},{signal:sinyal, overwrite:true})
-      .then(function(){ return kilit && ndef.makeReadOnly ? ndef.makeReadOnly({signal:sinyal}) : null; })
+      ndef.write({records:[{recordType:'url',data:url}]},{signal:s,overwrite:true})
+      .then(function(){ return kilit && ndef.makeReadOnly ? ndef.makeReadOnly({signal:s}) : null; })
       .then(function(){
         adet++; gecmiseEkle(kayit); if(navigator.vibrate) navigator.vibrate([40,40,80]);
-        if(seri){ katman('ok','Yazıldı ✓  Sıradaki kartı yaklaştır', url); $('sayac').textContent=adet+' kart yazıldı';
-          return bekle(1500,sinyal).then(function(){ if(sinyal.aborted) return; katman('bekle','Sıradaki kartı yaklaştır',url); dongu(); }); }
-        katman('ok','Kart yazıldı', url); $('sayac').textContent=kilit?'Kilitlendi':''; iptal=null;
-        setTimeout(function(){ if(!iptal) $('katman').classList.remove('acik'); },1400);
+        if(seri){ nfcDurum('ok','Yazıldı · sıradaki kartı tut',url); $('sayac').textContent=adet+' kart yazıldı'; $('durdur').textContent='Bitir';
+          return bekle(1300,s).then(function(){ if(s.aborted) return; nfcDurum('bekle','Sıradaki kartı tut',url); dongu(); }); }
+        nfcDurum('ok','Kart yazıldı',url); $('sayac').textContent=kilit?'Kart kilitlendi':''; iptal=null; $('durdur').textContent='Tamam';
+        setTimeout(function(){ if(!iptal) kapa('nfcPerde'); },1500);
       })
       .catch(function(e){
-        if(sinyal.aborted || (e&&e.name==='AbortError')) return;
-        katman('hata','Yazılamadı', hataMetni(e)); $('sayac').textContent=adet?adet+' kart yazıldı':''; iptal=null;
+        if(s.aborted||(e&&e.name==='AbortError')) return;
+        nfcDurum('hata','Yazılamadı',hataMetni(e)); $('sayac').textContent=adet?adet+' kart yazıldı':''; iptal=null; $('durdur').textContent='Kapat';
       });
     })();
   }
+  $('yazBtn').onclick=function(){ if(aktifUrl) karteYaz({tur:secili,ad:etiketAdi(),girdi:degerler(),url:aktifUrl}); };
 
-  $('yazBtn').onclick=function(){ if(!aktifUrl) return;
-    karteYaz({tur:secili, ad:$('ad').value.trim()||ozet(secili,degerler()), girdi:degerler(), url:aktifUrl}); };
-  $('acBtn').onclick=function(){ if(aktifUrl) window.open(aktifUrl,'_blank'); else toast('Önce linki gir'); };
-  $('kopBtn').onclick=function(){ if(!aktifUrl) return toast('Önce linki gir');
-    (navigator.clipboard?navigator.clipboard.writeText(aktifUrl):Promise.reject()).then(function(){ toast('Link kopyalandı'); },function(){ prompt('Kopyala:',aktifUrl); }); };
-
-  function ozet(tur,v){
-    if(tur==='iban') return v.sahip||ibanGrup(v.iban);
-    if(tur==='whatsapp') return v.tel;
-    if(tur==='instagram') return '@'+String(v.kullanici).replace(/^@/,'').replace(/.*instagram\.com\//i,'').replace(/\/.*$/,'');
-    try{ return new URL(linkDuzelt(v.link)).hostname.replace(/^www\./,''); }catch(e){ return TURLER[tur].ad; } }
-
-  /* ---------- Geçmiş ---------- */
-  function gecmiseEkle(k){
-    var simdi=Date.now(), var_=gecmis.filter(function(g){ return g.url===k.url; })[0];
-    if(var_){ var_.adet=(var_.adet||0)+1; var_.son=simdi; if(k.ad) var_.ad=k.ad; gecmis=[var_].concat(gecmis.filter(function(g){ return g!==var_; })); }
-    else gecmis.unshift({id:simdi.toString(36), tur:k.tur, ad:k.ad, girdi:k.girdi, url:k.url, ilk:simdi, son:simdi, adet:1});
-    yaz('gecmis',gecmis); listeCiz(); }
-  function tarih(t){ var d=new Date(t); return d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}); }
-  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function listeCiz(){
-    var q=$('ara').value.trim().toLocaleLowerCase('tr-TR');
-    var l=gecmis.filter(function(g){ return !q || (g.ad+' '+g.url+' '+JSON.stringify(g.girdi||{})).toLocaleLowerCase('tr-TR').indexOf(q)>=0; });
-    if(!l.length){ $('liste').innerHTML='<div class="bos">'+(gecmis.length?'Sonuç yok.':'Henüz kart yazılmadı. Yazdığın her kart burada çıkar, tek dokunuşla tekrar yazarsın.')+'</div>'; return; }
-    $('liste').innerHTML=l.map(function(g){
-      var alt=g.tur==='iban'&&g.girdi?ibanGrup(g.girdi.iban):g.url.replace(/^https?:\/\/(www\.)?/,'');
-      return '<div class="oge" data-id="'+g.id+'"><div class="ik">'+(IK[g.tur]||IK.diger)+'</div>'+
-        '<div class="ic"><div class="ad">'+esc(g.ad||TURLER[g.tur].ad)+'</div><div class="alt">'+esc(alt)+'</div>'+
-        '<div class="alt">'+esc(TURLER[g.tur]?TURLER[g.tur].ad:'')+' · '+g.adet+' kart · '+tarih(g.son)+'</div></div>'+
-        '<button class="yaz" data-is="yaz">Yaz</button><button class="menu" data-is="menu" aria-label="Seçenekler">⋮</button></div>'; }).join('');
-  }
-  $('ara').addEventListener('input',listeCiz);
-  $('liste').onclick=function(e){
-    var b=e.target.closest('button'); if(!b) return; var id=b.closest('.oge').dataset.id, g=gecmis.filter(function(x){ return x.id===id; })[0]; if(!g) return;
-    if(b.dataset.is==='yaz') return karteYaz(g);
-    var s=prompt((g.ad||'')+'\n'+g.url+'\n\n1 = Düzenle\n2 = Linki kopyala\n3 = Sil','1');
-    if(s==='1'){ secili=g.tur; deger=Object.assign({},g.girdi||{}); $('ad').value=g.ad||''; turleriCiz(); alanlariCiz(); sekme('yaz'); }
-    else if(s==='2'){ navigator.clipboard&&navigator.clipboard.writeText(g.url).then(function(){ toast('Link kopyalandı'); }); }
-    else if(s==='3' && confirm('"'+(g.ad||g.url)+'" geçmişten silinsin mi? (Karta dokunmaz)')){ gecmis=gecmis.filter(function(x){ return x!==g; }); yaz('gecmis',gecmis); listeCiz(); }
-  };
-  $('yedekAl').onclick=function(){
-    var b=new Blob([JSON.stringify({surum:1,tarih:new Date().toISOString(),ibanAdres:ibanAdres(),gecmis:gecmis},null,2)],{type:'application/json'});
-    var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='nfc-yazici-yedek-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); };
-  $('yedekYukle').onclick=function(){ $('dosya').click(); };
-  $('dosya').onchange=function(){ var f=this.files[0]; if(!f) return; f.text().then(function(m){
-      var d=JSON.parse(m), gelen=d.gecmis||[], mevcut={}; gecmis.forEach(function(g){ mevcut[g.url]=1; });
-      var eklenen=gelen.filter(function(g){ return g&&g.url&&!mevcut[g.url]; }); gecmis=gecmis.concat(eklenen).sort(function(a,b){ return b.son-a.son; });
-      yaz('gecmis',gecmis); listeCiz(); toast(eklenen.length+' kayıt eklendi'); }).catch(function(){ toast('Dosya okunamadı'); }); this.value=''; };
-
-  /* ---------- Oku ---------- */
   $('okuBtn').onclick=function(){
-    if(!destek) return toast('Bu tarayıcı NFC okuyamıyor.');
-    var ndef=new NDEFReader(); iptal=new AbortController(); var sinyal=iptal.signal;
-    katman('bekle','Okunacak kartı yaklaştır','');
-    ndef.scan({signal:sinyal}).then(function(){
-      ndef.onreadingerror=function(){ katman('hata','Okunamadı','Kart boş ya da desteklenmiyor olabilir.'); };
+    kapa('menuPerde');
+    var ndef=new NDEFReader(); iptal=new AbortController(); var s=iptal.signal;
+    $('okunan').innerHTML=''; $('sayac').textContent=''; $('durdur').textContent='Kapat';
+    nfcDurum('bekle','Okunacak kartı tut','');
+    ndef.scan({signal:s}).then(function(){
+      ndef.onreadingerror=function(){ nfcDurum('hata','Okunamadı','Kart boş ya da desteklenmiyor olabilir.'); };
       ndef.onreading=function(ev){
-        kapat(); var h='<div class="kayit"><b>Seri no</b>'+esc(ev.serialNumber||'-')+'</div>';
+        if(iptal){ iptal.abort(); iptal=null; }
+        var h='';
         if(!ev.message.records.length) h+='<div class="kayit">Kart boş.</div>';
         ev.message.records.forEach(function(r){ var m='';
           try{ m=new TextDecoder(r.encoding||'utf-8').decode(r.data); }catch(e){ m='('+r.recordType+')'; }
-          h+='<div class="kayit"><b>'+esc(r.recordType)+'</b>'+(r.recordType==='url'?'<a href="'+esc(m)+'" target="_blank" rel="noopener">'+esc(m)+'</a>':esc(m))+'</div>'; });
-        $('okunan').innerHTML=h; if(navigator.vibrate) navigator.vibrate(40); };
-    }).catch(function(e){ if(!sinyal.aborted) katman('hata','Okunamadı',hataMetni(e)); });
+          h+='<div class="kayit"><b>'+(r.recordType==='url'?'Link':esc(r.recordType))+'</b>'+(r.recordType==='url'&&/^https?:/i.test(m)?'<a href="'+esc(m)+'" target="_blank" rel="noopener">'+esc(m)+'</a>':esc(m))+'</div>'; });
+        h+='<div class="kayit"><b>Seri no</b>'+esc(ev.serialNumber||'-')+'</div>';
+        nfcDurum('ok','Kart okundu',''); $('okunan').innerHTML=h; if(navigator.vibrate) navigator.vibrate(40); };
+    }).catch(function(e){ if(!s.aborted) nfcDurum('hata','Okunamadı',hataMetni(e)); });
   };
 
-  /* ---------- Ayar, sekme, toast ---------- */
-  $('ibanAdres').value=ibanAdres();
-  $('ibanAdres').addEventListener('change',function(){ var v=this.value.trim(); if(v && !/\/$/.test(v) && v.indexOf('?')<0 && !/\.html?$/.test(v)) v+='/'; this.value=v||VARSAYILAN_IBAN; yaz('ibanAdres',this.value); guncelle(); toast('Kaydedildi'); });
-  function sekme(ad){ document.querySelectorAll('.bolum').forEach(function(s){ s.classList.toggle('acik',s.id==='b-'+ad); });
-    document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('acik',b.dataset.b===ad); }); if(ad==='gecmis') listeCiz(); window.scrollTo(0,0); }
-  document.querySelector('nav').onclick=function(e){ var b=e.target.closest('button'); if(b) sekme(b.dataset.b); };
-  function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('goster'); clearTimeout(toast.z); toast.z=setTimeout(function(){ t.classList.remove('goster'); },2000); }
+  /* ---------- Son kartlar ---------- */
+  var tumu=false;
+  function gecmiseEkle(k,sadeceHazirlik){
+    var simdi=Date.now(), v=gecmis.filter(function(g){ return g.url===k.url; })[0];
+    if(v){ if(!sadeceHazirlik) v.adet=(v.adet||0)+1; v.son=simdi; if(k.ad) v.ad=k.ad; gecmis=[v].concat(gecmis.filter(function(g){ return g!==v; })); }
+    else gecmis.unshift({id:simdi.toString(36), tur:k.tur, ad:k.ad, girdi:k.girdi, url:k.url, ilk:simdi, son:simdi, adet:sadeceHazirlik?0:1});
+    kaydet('gecmis',gecmis); listeCiz(); }
+  function tarih(t){ var d=new Date(t), bugun=new Date();
+    if(d.toDateString()===bugun.toDateString()) return 'Bugün '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+    return d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'}); }
+  function listeCiz(){
+    $('ara').hidden=gecmis.length<6;
+    var q=$('ara').value.trim().toLocaleLowerCase('tr-TR');
+    var l=gecmis.filter(function(g){ return !q || (g.ad+' '+g.url+' '+JSON.stringify(g.girdi||{})).toLocaleLowerCase('tr-TR').indexOf(q)>=0; });
+    if(!l.length){ $('liste').innerHTML='<div class="bos">'+(gecmis.length?'Sonuç yok.':'Hazırladığın kartlar burada listelenir.<br>Dokunarak tekrar açabilirsin.')+'</div>'; return; }
+    var gorunen=(tumu||q)?l:l.slice(0,5);
+    $('liste').innerHTML=gorunen.map(function(g){
+      var t=TURLER[g.tur]||TURLER.diger, alt=g.tur==='iban'&&g.girdi?ibanGrup(g.girdi.iban):g.url.replace(/^https?:\/\/(www\.)?/,'');
+      var bilgi=t.uzun+' · '+(g.adet?g.adet+' kart · ':'')+tarih(g.son);
+      return '<div class="oge" data-id="'+esc(g.id)+'"><div class="ik">'+(IK[g.tur]||IK.diger)+'</div>'+
+        '<button class="ic" data-is="ac"><div class="ad">'+esc(g.ad||t.uzun)+'</div><div class="alt">'+esc(alt)+'</div><div class="alt">'+esc(bilgi)+'</div></button>'+
+        '<div class="sag">'+(nfcVar?'<button class="mini" data-is="yaz">Yaz</button>':'<button class="mini acik" data-is="kopya">Kopyala</button>')+
+        '<button class="sil" data-is="sil" aria-label="Listeden sil">'+IK.cop+'</button></div></div>'; }).join('')+
+      (l.length>5&&!tumu&&!q?'<button class="daha" id="dahaBtn">Tümünü göster ('+l.length+')</button>':'');
+    var d=$('dahaBtn'); if(d) d.onclick=function(){ tumu=true; listeCiz(); };
+  }
+  $('ara').addEventListener('input',listeCiz);
+  $('liste').addEventListener('click',function(e){
+    var b=e.target.closest('[data-is]'); if(!b) return; var o=b.closest('.oge'); if(!o) return;
+    var g=gecmis.filter(function(x){ return x.id===o.dataset.id; })[0]; if(!g) return;
+    var is=b.dataset.is;
+    if(is==='yaz') return karteYaz(g);
+    if(is==='kopya') return kopyala(g.url).then(function(){ toast('Kopyalandı · NFC Tools\'a geç'); },function(){ window.prompt('Kopyala:',g.url); });
+    if(is==='sil'){ if(confirm('"'+(g.ad||g.url)+'" listeden silinsin mi?\n(Karttaki bilgiye dokunmaz)')){ gecmis=gecmis.filter(function(x){ return x!==g; }); kaydet('gecmis',gecmis); listeCiz(); } return; }
+    if(is==='ac'){ secili=(g.tur==='site'?'diger':(TURLER[g.tur]?g.tur:'diger')); deger=Object.assign({},g.girdi||{});
+      if(!g.girdi){ deger={link:g.url}; secili='diger'; }
+      $('ad').value=g.ad||''; turleriCiz(); alanlariCiz(); window.scrollTo({top:0,behavior:'smooth'}); toast('Forma yüklendi'); }
+  });
+
+  /* ---------- Yedek ---------- */
+  $('yedekAl').onclick=function(){ kapa('menuPerde');
+    var b=new Blob([JSON.stringify({surum:1,tarih:new Date().toISOString(),ibanAdres:ibanAdres(),gecmis:gecmis},null,2)],{type:'application/json'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='nfc-kart-yedek-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); };
+  $('yedekYukle').onclick=function(){ kapa('menuPerde'); $('dosya').click(); };
+  $('dosya').onchange=function(){ var f=this.files[0]; if(!f) return; f.text().then(function(m){
+      var d=JSON.parse(m), gelen=d.gecmis||[], mevcut={}; gecmis.forEach(function(g){ mevcut[g.url]=1; });
+      var eklenen=gelen.filter(function(g){ return g&&g.url&&!mevcut[g.url]; }); gecmis=gecmis.concat(eklenen).sort(function(a,b){ return b.son-a.son; });
+      kaydet('gecmis',gecmis); listeCiz(); toast(eklenen.length+' kayıt eklendi'); }).catch(function(){ toast('Dosya okunamadı'); }); this.value=''; };
+
+  function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('goster'); clearTimeout(toast.z); toast.z=setTimeout(function(){ t.classList.remove('goster'); },2200); }
 
   turleriCiz(); alanlariCiz(); listeCiz();
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(function(){});
