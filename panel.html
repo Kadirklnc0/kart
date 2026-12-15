@@ -423,7 +423,9 @@
       gecmiseEkle({tur:secili,ad:etiketAdi(),girdi:degerler(),url:aktifUrl},true); },function(){ window.prompt('Kopyala:',aktifUrl); }); };
   $('kopBtn').onclick=function(){ if(!aktifUrl) return; kopyala(aktifUrl).then(function(){ toast('Link kopyalandı'); },function(){ window.prompt('Kopyala:',aktifUrl); }); };
   $('paylasBtn').onclick=function(){ if(aktifUrl&&navigator.share) navigator.share({url:aktifUrl}).catch(function(){}); };
-  $('testBtn').onclick=$('iosTestBtn').onclick=function(){ if(aktifUrl) window.open(aktifUrl,'_blank','noopener'); };
+  $('testBtn').onclick=$('iosTestBtn').onclick=function(){ if(!aktifUrl) return;
+    // window.open(…,'noopener') bazı telefonlarda (ana ekran uygulaması) hiçbir şey açmıyor; gerçek bir link tıklaması her yerde çalışır.
+    var a=document.createElement('a'); a.href=aktifUrl; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); };
 
   /* ---------- Alt sayfalar ---------- */
   function ac(id){ $(id).classList.add('acik'); }
