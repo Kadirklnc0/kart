@@ -3,7 +3,8 @@
 // Link biçimleri (dağıtılmış kartlar bunlara bakıyor, ikisi de çalışmaya devam etmeli):
 //   tek hesap    ?i=TR…&a=Ad&b=Banka      b: isteğe bağlı; banka anahtarı ya da eski kartlardaki serbest yazı
 //   çok hesap    ?k=<hesap>-<hesap>&a=Ad  <hesap>: IBAN'ın 24 rakamı 36'lık tabanda 16 karakter (karta sığsın diye),
-//                                         TR dışı IBAN'lar olduğu gibi (büyük harf); sonuna .banka eklenebilir
+//                                         TR dışı IBAN'lar olduğu gibi (büyük harf); sonuna .banka eklenebilir.
+//                                         Adlar farklıysa a=Ad1*Ad2*Ad3; boş ad ilkiyle aynı demek
 (function(){
   "use strict";
   // [anahtar, ad, TR IBAN'daki banka kodu, renk, logo dosyası, logo en/boy oranı, yazıda aranan parçalar, tamamı buysa eşleşen kısa yazımlar]
@@ -108,12 +109,17 @@
     var p=new URLSearchParams(sorgu), k=p.get('k'), ham;
     if(k) ham=k.split('-').filter(Boolean).map(function(x){ var y=x.split('.'); return {iban:ac(y[0]),metin:y[1]||''}; });
     else ham=[{iban:temiz(p.get('i')),metin:(p.get('b')||'').trim()}];
-    return {ad:(p.get('a')||'').trim(), hesaplar:ham.filter(function(h){ return h.iban; }).map(function(h){
-      h.banka=bankaBul(h.iban,h.metin); return h; })}; }
+    var a=(p.get('a')||'').trim(), adlar=k?a.split('*').map(function(x){ return x.trim(); }):[a];
+    ham.forEach(function(h,i){ h.ad=adlar[i]||adlar[0]; h.banka=bankaBul(h.iban,h.metin); });
+    ham=ham.filter(function(h){ return h.iban; });
+    // ad: hesapların ortak adı; adlar farklıysa boş
+    var ortak=ham.length&&ham.every(function(h){ return h.ad===ham[0].ad; })?ham[0].ad:'';
+    return {ad:ortak, hesaplar:ham}; }
 
-  // hesaplar: [{iban, banka}]  banka: anahtar ya da eski serbest yazı; IBAN'dan zaten anlaşılıyorsa linke yazılmaz
-  function linkYaz(adres,ad,hesaplar){
-    var p=new URLSearchParams();
+  // hesaplar: [{iban, banka, ad}]  banka: anahtar ya da eski serbest yazı; IBAN'dan zaten anlaşılıyorsa linke yazılmaz
+  function linkYaz(adres,hesaplar){
+    var p=new URLSearchParams(), adlar=hesaplar.map(function(h){ return String(h.ad||'').replace(/\*/g,' ').trim(); });
+    var ad=adlar.map(function(x,i){ return i&&x===adlar[0]?'':x; }).join('*').replace(/\*+$/,'');
     var l=hesaplar.map(function(h){ var b=yazidan(h.banka), oto=ibandan(h.iban); return {iban:h.iban, ek:b?(b===oto?'':b.k):(oto?'':h.banka||'')}; });
     if(l.length===1){ p.set('i',l[0].iban); if(ad) p.set('a',ad); if(l[0].ek) p.set('b',l[0].ek); }
     else { p.set('k',l.map(function(h){ return sikistir(h.iban)+(yazidan(h.ek)?'.'+h.ek:''); }).join('-')); if(ad) p.set('a',ad); }

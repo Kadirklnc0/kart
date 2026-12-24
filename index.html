@@ -70,24 +70,43 @@
   .hesap.tamam .iban span{animation:zipla .5s var(--ak) backwards;animation-delay:calc(var(--g)*.035s)}
   @keyframes zipla{40%{transform:translateY(-7px);color:var(--iyi)}}
 
-  .kopya{position:relative;overflow:hidden;width:100%;min-height:54px;margin-top:16px;border-radius:15px;background:var(--vurgu);color:#fff;font-size:16.5px;font-weight:700;
-         display:grid;place-items:center}
-  .kopya>span{grid-area:1/1;position:relative;display:flex;align-items:center;gap:9px;transition:transform .45s var(--yay),opacity .2s}
-  .kopya svg{width:20px;height:20px;flex:none}
+  /* Kopyala: solda yazı, sağda beyaz daire içinde simge. Simge kopyalanınca tike döner. */
+  .kopya{position:relative;overflow:hidden;width:100%;min-height:58px;margin-top:18px;padding:0 9px 0 24px;border-radius:999px;color:#fff;font-size:17px;font-weight:700;letter-spacing:-.01em;
+         display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,#1a8a72,#0f6251 55%,#0c5344);
+         box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.16),0 10px 20px -8px rgba(15,93,78,.65);transition:transform .35s var(--yay),box-shadow .3s}
+  .basili .kopya{transform:scale(.965);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.16),0 4px 10px -6px rgba(15,93,78,.65)}
+  .kopya:before{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);transform:translateX(-130%) skewX(-20deg);animation:parla 5.5s 2.4s infinite;animation-delay:calc(2.4s + var(--n)*.25s)}
+  @keyframes parla{0%{transform:translateX(-130%) skewX(-20deg)}18%,100%{transform:translateX(420%) skewX(-20deg)}}
   .kopya .dolgu{position:absolute;left:var(--x,50%);top:var(--y,50%);width:0;height:0}
   .kopya .dolgu:before{content:"";position:absolute;width:900px;height:900px;left:-450px;top:-450px;border-radius:50%;background:var(--iyi);transform:scale(0);transition:transform .55s var(--ak)}
-  .kopya .son{transform:translateY(34px);opacity:0}
-  .tamam .kopya .ilk{transform:translateY(-34px);opacity:0}
-  .tamam .kopya .son{transform:none;opacity:1}
+  .yazi{position:relative;display:grid;text-align:left}
+  .yazi span{grid-area:1/1;transition:transform .45s var(--yay),opacity .2s}
+  .daire{position:relative;flex:none;width:42px;height:42px;border-radius:50%;background:#fff;color:var(--vurgu);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,30,22,.28);transition:transform .5s var(--yay)}
+  .daire svg{grid-area:1/1;width:21px;height:21px;transition:transform .4s var(--yay),opacity .2s}
+  .daire .on{transition:transform .4s var(--yay)}
+  .basili .daire .on{transform:translate(2px,2px)}
+  .son{transform:translateY(26px);opacity:0}
+  .daire .tik{transform:scale(.3) rotate(-40deg);opacity:0;color:var(--iyi)}
   .tamam .kopya .dolgu:before{transform:scale(1)}
-  .son path{stroke-dasharray:24;stroke-dashoffset:24}
-  .tamam .son path{stroke-dashoffset:0;transition:stroke-dashoffset .35s .15s ease-out}
+  .tamam .ilk{transform:translateY(-26px);opacity:0}
+  .tamam .son{transform:none;opacity:1}
+  .tamam .daire{animation:zipzip .5s var(--ak)}
+  @keyframes zipzip{35%{transform:scale(1.22)}65%{transform:scale(.94)}}
+  .tamam .daire .kagit{transform:scale(.3) rotate(40deg);opacity:0}
+  .tamam .daire .tik{transform:none;opacity:1}
+  .tik path{stroke-dasharray:24;stroke-dashoffset:24}
+  .tamam .tik path{stroke-dashoffset:0;transition:stroke-dashoffset .35s .15s ease-out}
+
+  /* Hesap sahibi adları farklıysa her kartın kendi adı */
+  .sahip{display:flex;align-items:center;gap:8px;margin:12px 0 -8px;padding:4px 0;font-size:15px;font-weight:650;color:#42524c;text-align:left;overflow-wrap:anywhere}
+  .sahip svg{width:16px;height:16px;flex:none;color:#7b8a84}
+  .sahip.tamam,.sahip.tamam svg{color:var(--iyi)}
 
   /* Birden fazla hesap: düğme logonun yanına geçer, liste kısa kalır */
   .cok .hesap{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:18px 16px 16px}
-  .cok .iban{grid-column:1/-1;grid-row:2}
-  .cok .kopya{width:auto;min-width:122px;min-height:44px;margin:0;border-radius:13px;font-size:14.5px;padding:0 13px}
-  .cok .kopya svg{width:17px;height:17px}.cok .kopya>span{gap:7px}
+  .cok .sahip,.cok .iban{grid-column:1/-1}
+  .cok .kopya{width:auto;min-height:46px;margin:0;font-size:14.5px;padding:0 6px 0 16px;gap:9px}
+  .cok .daire{width:34px;height:34px}.cok .daire svg{width:17px;height:17px}
   .cok .uyari{grid-column:1/-1}
 
   .uyari{margin-top:12px;font-size:13.5px;color:#a1241c;background:#fbe6e4;border-radius:12px;padding:10px 12px}
@@ -99,7 +118,7 @@
   .bos{padding-top:24vh;text-align:center;color:var(--soluk)}
   .parca{position:fixed;left:0;top:0;width:9px;height:9px;border-radius:3px;pointer-events:none;z-index:5}
   .gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}.dalga,.hesap:after{display:none}}
+  @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}.dalga,.hesap:after,.kopya:before{display:none}}
 </style>
 </head>
 <body>
@@ -113,7 +132,9 @@
   "use strict";
   function svg(yol,kalin){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(kalin||2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+yol+'</svg>'; }
   var IK_KOPYA=svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>');
+  var IK_KAGIT='<svg class="kagit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/><rect class="on" x="9" y="9" width="12" height="12" rx="2.5"/></svg>';
   var IK_TIK=svg('<path d="m4 12.5 5 5L20 6.5"/>',2.8);
+  var IK_TIK2=IK_TIK.replace('<svg','<svg class="tik"');
   var IK_PAYLAS=svg('<path d="M12 3v12M7 8l5-5 5 5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/>');
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   var $=function(id){ return document.getElementById(id); }, sayfa=$('sayfa');
@@ -130,17 +151,20 @@
   $('dalga').style.setProperty('--c',renk(hesaplar[0]));
 
   var cok=hesaplar.length>1;
-  sayfa.innerHTML='<h1>'+(ad||'Hesap bilgileri').split(/\s+/).map(function(k,i){ return '<span style="--n:'+Math.min(i,8)+'">'+esc(k)+'</span>'; }).join(' ')+'</h1>'+
+  sayfa.innerHTML='<h1>'+(ad||(cok&&hesaplar[0].ad?'Hesap seçin':'Hesap bilgileri')).split(/\s+/).map(function(k,i){ return '<span style="--n:'+Math.min(i,8)+'">'+esc(k)+'</span>'; }).join(' ')+'</h1>'+
     (ad?'<button class="ad-kopya" id="kAd">'+IK_KOPYA+'<span>Adı kopyala</span></button>':'')+
     '<div class="hesaplar'+(cok?' cok':'')+'">'+hesaplar.map(function(h,i){
-      var gr=B.grupla(h.iban), n=bankaAdi(h);
+      var gr=B.grupla(h.iban), n=bankaAdi(h), dugme='<button class="kopya" aria-label="'+esc((n?n+' ':'')+'IBAN\'ını kopyala')+'"><i class="dolgu"></i><span class="yazi" aria-hidden="true"><span class="ilk">'+(cok?'Kopyala':'IBAN\'ı kopyala')+'</span><span class="son">Kopyalandı</span></span>'+
+          '<span class="daire">'+IK_KAGIT+IK_TIK2+'</span></button>';
       return '<section class="hesap" data-i="'+i+'" style="--c:'+renk(h)+';--n:'+Math.min(i,6)+'">'+
-        '<div class="banka">'+(h.banka&&h.banka.logo?B.logo(h.banka,cok?2900:4200,cok?150:230):'<b class="banka-adi">'+esc(n||'IBAN')+'</b>')+'</div>'+
+        '<div class="banka">'+(h.banka&&h.banka.logo?B.logo(h.banka,cok?2900:4200,cok?136:230):'<b class="banka-adi">'+esc(n||'IBAN')+'</b>')+'</div>'+
+        (cok?dugme:'')+
+        (!ad&&h.ad?'<button class="sahip" aria-label="'+esc(h.ad)+', adı kopyala"><span>'+esc(h.ad)+'</span>'+IK_KOPYA+'</button>':'')+
         '<div class="iban'+(h.iban.length>26?' uzun':'')+'">'+gr.map(function(g,j){ return '<span style="--g:'+j+'">'+esc(g)+'</span>'; }).join('')+'</div>'+
-        '<button class="kopya" aria-label="'+esc((n?n+' ':'')+'IBAN\'ını kopyala')+'"><i class="dolgu"></i><span class="ilk">'+IK_KOPYA+(cok?'Kopyala':'IBAN\'ı kopyala')+'</span><span class="son" aria-hidden="true">'+IK_TIK+'Kopyalandı</span></button>'+
+        (cok?'':dugme)+
         (B.gecerli(h.iban)?'':'<div class="uyari">Bu IBAN hatalı görünüyor. Göndermeden önce alıcıya sorun.</div>')+
       '</section>'; }).join('')+'</div>'+
-    '<div class="alt">'+(ad?'<p>Göndermeden önce bankanızda çıkan alıcı adının aynı olduğunu kontrol edin.</p>':'')+
+    '<div class="alt">'+(hesaplar[0].ad?'<p>Göndermeden önce bankanızda çıkan alıcı adının aynı olduğunu kontrol edin.</p>':'')+
       (navigator.share?'<button class="paylas" id="paylas">'+IK_PAYLAS+'Paylaş</button>':'')+'</div>';
 
   // Giriş animasyonu bir kez oynar; sınıf kalsa her kopyalamadan sonra yeniden başlardı
@@ -188,6 +212,9 @@
         clearTimeout(k._z); k._z=setTimeout(function(){ k.classList.remove('tamam'); },2200);
       },function(){});
     };
+    var sb=k.querySelector('.sahip'); if(sb) sb.onclick=function(e){ e.stopPropagation(); kopyala(h.ad).then(function(){
+      sb.classList.add('tamam'); sb.lastChild.outerHTML=IK_TIK; duyur('Ad kopyalandı');
+      clearTimeout(sb._z); sb._z=setTimeout(function(){ sb.classList.remove('tamam'); sb.lastChild.outerHTML=IK_KOPYA; },2000); },function(){}); };
     /* Kart parmağın olduğu yöne hafifçe yatar */
     function yatir(e){ var r=k.getBoundingClientRect();
       k.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*7+'deg'); k.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*7+'deg'); }
@@ -203,7 +230,7 @@
     if(!durgun&&kAd.animate) kAd.animate([{transform:'scale(.92)'},{transform:'scale(1.07)'},{transform:'none'}],{duration:380,easing:'ease-out'});
     clearTimeout(kAd._z); kAd._z=setTimeout(function(){ kAd.innerHTML=IK_KOPYA+'<span>Adı kopyala</span>'; kAd.classList.remove('tamam'); },2000); },function(){}); };
   var pb=$('paylas'); if(pb) pb.onclick=function(){
-    navigator.share({text:(ad?ad+'\n':'')+hesaplar.map(function(h){ var n=bankaAdi(h); return (n?n+': ':'IBAN: ')+B.grupla(h.iban).join(' '); }).join('\n')}).catch(function(){}); };
+    navigator.share({text:(ad?ad+'\n':'')+hesaplar.map(function(h){ var n=bankaAdi(h); return (!ad&&h.ad?h.ad+'\n':'')+(n?n+': ':'IBAN: ')+B.grupla(h.iban).join(' '); }).join('\n')}).catch(function(){}); };
 })();
 </script>
 </body>
