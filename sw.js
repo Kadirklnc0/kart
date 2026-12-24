@@ -1,5 +1,5 @@
 // NFC Yazıcı: çevrimdışı çalışsın diye panel dosyalarını önbelleğe alır.
-var AD = 'nfc-kart-v3';
+var AD = 'nfc-kart-v4';
 var DOSYALAR = ['panel.html', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(AD).then(function (c) { return c.addAll(DOSYALAR); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x !== AD; }).map(function (x) { return caches.delete(x); })); })); self.clients.claim(); });
