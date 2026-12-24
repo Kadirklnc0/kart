@@ -189,7 +189,7 @@
       <div class="secenekler">
         <div class="secenek"><div>Seri yazma<small>Aynı linki arka arkaya birçok karta yaz</small></div>
           <label class="anahtar"><input type="checkbox" id="seri"><span></span></label></div>
-        <div class="secenek"><div>Yazınca kilitle<small>Kart bir daha değiştirilemez</small></div>
+        <div class="secenek"><div>Yazınca kilitle<small>Aynı kartı ikinci kez tutarsın, bir daha değiştirilemez</small></div>
           <label class="anahtar tehlike"><input type="checkbox" id="kilit"><span></span></label></div>
       </div>
     </div>
@@ -455,28 +455,78 @@
     return (e&&e.message)||'Bilinmeyen hata'; }
   function bekle(ms,s){ return new Promise(function(r){ var z=setTimeout(r,ms); s.addEventListener('abort',function(){ clearTimeout(z); r(); }); }); }
 
+  // Yazma ve kilitleme bilerek iki ayrı dokunuşta yapılır. Android kilitleme komutunu zaman aşımı olmadan bekler;
+  // kart o sırada çekilirse NFC servisi, onunla birlikte Chrome da donar. Bu yüzden yazma biter bitmez kilitlemiyoruz:
+  // kart yeniden okunur, içindeki link doğruysa kilitlenir. scan() pencere açık kaldıkça sürer ki NFC açılıp kapanmasın
+  // ve Android, telefonun altındaki kartın linkini kendiliğinden açmasın.
+  var DONMA_MS=6000, KALDIRMA_MS=800;
   function karteYaz(kayit){
     if(!nfcVar){ toast('Bu telefon karta yazamıyor'); return; }
     var seri=$('seri').checked, kilit=$('kilit').checked, url=kayit.url, adet=0;
+    var ndef=new NDEFReader();
+    if(kilit && !ndef.makeReadOnly){ toast('Bu Chrome sürümü kilitleyemiyor. Chrome\'u güncelle ya da kilidi kapat.'); return; }
     if(kilit && !confirm('Kart yazıldıktan sonra KİLİTLENECEK, bir daha değiştirilemeyecek. Devam edilsin mi?')) return;
-    var ndef=new NDEFReader(); iptal=new AbortController(); var s=iptal.signal;
-    $('okunan').innerHTML=''; $('durdur').textContent='Durdur';
-    nfcDurum('bekle','Kartı telefonun arkasına tut',(kayit.ad?kayit.ad+' · ':'')+url); $('sayac').textContent=seri?'Seri yazma açık':'';
-    (function dongu(){
-      ndef.write({records:[{recordType:'url',data:url}]},{signal:s,overwrite:true})
-      .then(function(){ return kilit && ndef.makeReadOnly ? ndef.makeReadOnly({signal:s}) : null; })
-      .then(function(){
-        adet++; gecmiseEkle(kayit); if(navigator.vibrate) navigator.vibrate([40,40,80]);
-        if(seri){ nfcDurum('ok','Yazıldı · sıradaki kartı tut',url); $('sayac').textContent=adet+' kart yazıldı'; $('durdur').textContent='Bitir';
-          return bekle(1300,s).then(function(){ if(s.aborted) return; nfcDurum('bekle','Sıradaki kartı tut',url); dongu(); }); }
-        nfcDurum('ok','Kart yazıldı',url); $('sayac').textContent=kilit?'Kart kilitlendi':''; iptal=null; $('durdur').textContent='Tamam';
-        setTimeout(function(){ if(!iptal) kapa('nfcPerde'); },1500);
-      })
-      .catch(function(e){
-        if(s.aborted||(e&&e.name==='AbortError')) return;
-        nfcDurum('hata','Yazılamadı',hataMetni(e)); $('sayac').textContent=adet?adet+' kart yazıldı':''; iptal=null; $('durdur').textContent='Kapat';
-      });
-    })();
+    if(iptal) iptal.abort();
+    var kontrol=iptal=new AbortController(), s=kontrol.signal;
+    var asama='yaz', seriNo='', bitenNo='', nobetci=null;   // asama: yaz | ara | kilit | kilitleniyor | sonraki | bitti
+    s.addEventListener('abort',function(){ clearTimeout(nobetci); });
+    $('okunan').innerHTML='';
+
+    function sayacYaz(){ $('sayac').textContent=adet?adet+' kart yazıldı':(seri?'Seri yazma açık':''); }
+    function nobetTut(){ clearTimeout(nobetci); nobetci=setTimeout(function(){ if(s.aborted) return;
+      nfcDurum('hata','NFC yanıt vermiyor','Kartı kaldırıp tekrar tut. Ekran donarsa üstten bildirim panelini indirip NFC\'yi kapat, 15 saniye bekle, tekrar aç.'); },DONMA_MS); }
+    function nobetBitir(){ clearTimeout(nobetci); }
+    function iptalMi(e){ return s.aborted||(e&&e.name==='AbortError'); }
+    function bitir(durum,baslik,alt){ asama='bitti'; nfcDurum(durum,baslik,alt); $('durdur').textContent=durum==='ok'?'Tamam':'Kapat'; }
+
+    function yaz(){
+      asama='yaz';
+      ndef.write({records:[{recordType:'url',data:url}]},{signal:s,overwrite:true}).then(function(){
+        nobetBitir(); if(s.aborted) return;
+        adet++; gecmiseEkle(kayit); sayacYaz(); if(navigator.vibrate) navigator.vibrate([40,40,80]);
+        if(!kilit) return kartBitti('Kart yazıldı');
+        asama='ara'; nfcDurum('ok','Yazıldı · kartı kaldır','Kilitlemek için birazdan aynı kartı tekrar tutacaksın');
+        $('durdur').textContent='Kilitlemeden bitir';
+        return bekle(KALDIRMA_MS,s).then(function(){ if(!s.aborted) kilitBekle('bekle','Kilitlemek için aynı kartı tut','Kartı masaya koy, telefonu üstüne bırak. "Kilitlendi" yazana kadar oynatma.'); });
+      }).catch(function(e){ nobetBitir(); if(iptalMi(e)) return; bitir('hata','Yazılamadı',hataMetni(e)); });
+    }
+    function kilitBekle(durum,baslik,alt){ asama='kilit'; nfcDurum(durum,baslik,alt); $('durdur').textContent='Kilitlemeden bitir'; }
+    function kilitle(){
+      asama='kilitleniyor'; nfcDurum('bekle','Kilitleniyor…','Kartı oynatma'); nobetTut();
+      ndef.makeReadOnly({signal:s}).then(function(){
+        nobetBitir(); if(s.aborted) return;
+        if(navigator.vibrate) navigator.vibrate([40,40,80]); kartBitti('Kart kilitlendi');
+      }).catch(function(e){ nobetBitir(); if(iptalMi(e)) return;
+        if(e&&e.name==='NotSupportedError') return bitir('hata','Bu kart kilitlenemiyor','Link karta yazıldı ve çalışıyor, sadece kilit yok.');
+        kilitBekle('hata','Kilitlenemedi','Link yazılı. Kartı kaldırıp tekrar tut ve oynatma.'); });
+    }
+    function kartBitti(baslik){
+      bitenNo=seriNo;
+      if(!seri) return bitir('ok',baslik,url);
+      asama='ara'; nfcDurum('ok',baslik+' · kartı kaldır',url); $('durdur').textContent='Bitir';
+      return bekle(KALDIRMA_MS,s).then(function(){ if(s.aborted) return; asama='sonraki'; nfcDurum('bekle','Sıradaki kartı tut',url); });
+    }
+    function adres(u){ try{ return new URL(u).href; }catch(e){ return u; } }
+    function kartLinki(ev){ var r=ev.message.records[0];
+      if(!r||r.recordType!=='url') return null; try{ return new TextDecoder().decode(r.data); }catch(e){ return null; } }
+
+    ndef.onreading=function(ev){
+      if(s.aborted) return; var no=ev.serialNumber||'';
+      if(asama==='yaz'){ seriNo=no; nobetTut(); }
+      else if(asama==='ara'){ if(!seriNo){ seriNo=no; if(!kilit) bitenNo=no; } }   // okuma olayı yazma sonucundan geç gelebilir
+      else if(asama==='sonraki'){ if(no&&no===bitenNo){ nfcDurum('bekle','Bu kart tamam, sıradakini tut',url); return; } seriNo=no; nobetTut(); yaz(); }
+      else if(asama==='kilit'){
+        if((no&&seriNo&&no!==seriNo)||adres(kartLinki(ev))!==adres(url)) return kilitBekle('hata','Bu, az önce yazdığın kart değil','Kilitlemek için aynı kartı tut.');
+        kilitle(); }
+    };
+    // Boş ya da bozuk içerikli kart okunamasa da üzerine yazılabilir.
+    ndef.onreadingerror=function(){ if(s.aborted) return;
+      if(asama==='sonraki'){ seriNo=''; yaz(); }
+      else if(asama==='kilit') kilitBekle('hata','Kart okunamadı','Kartı kaldırıp tekrar tut ve oynatma.'); };
+
+    nfcDurum('bekle','Kartı telefonun arkasına tut',(kayit.ad?kayit.ad+' · ':'')+url); sayacYaz(); $('durdur').textContent='Durdur';
+    ndef.scan({signal:s}).then(function(){ if(!s.aborted) yaz(); })
+      .catch(function(e){ if(!iptalMi(e)) bitir('hata','Yazılamadı',hataMetni(e)); });
   }
   $('yazBtn').onclick=function(){ if(aktifUrl) karteYaz({tur:secili,ad:etiketAdi(),girdi:degerler(),url:aktifUrl}); };
 
@@ -488,8 +538,8 @@
     ndef.scan({signal:s}).then(function(){
       ndef.onreadingerror=function(){ nfcDurum('hata','Okunamadı','Kart boş ya da desteklenmiyor olabilir.'); };
       ndef.onreading=function(ev){
-        if(iptal){ iptal.abort(); iptal=null; }
-        var h='';
+        var h='';   // tarama pencere kapanınca biter; burada bitirsek Android karttaki linki kendisi açar
+
         if(!ev.message.records.length) h+='<div class="kayit">Kart boş.</div>';
         ev.message.records.forEach(function(r){ var m='';
           try{ m=new TextDecoder(r.encoding||'utf-8').decode(r.data); }catch(e){ m='('+r.recordType+')'; }
