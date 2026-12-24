@@ -38,6 +38,7 @@
   @keyframes yayil{0%{transform:scale(0);opacity:.75}100%{transform:scale(1);opacity:0}}
 
   main{max-width:440px;margin:0 auto;padding:calc(48px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));perspective:1100px}
+  main.tek{padding-top:calc(clamp(84px,18vh,180px) + env(safe-area-inset-top))}   /* tek hesap sayfanın tepesine yapışmasın */
   h1{font-size:clamp(25px,7.4vw,31px);line-height:1.14;letter-spacing:-.022em;font-weight:800;margin:0;overflow-wrap:anywhere;text-wrap:balance}
   h1 span{display:inline-block;animation:kelime .6s var(--yay) backwards;animation-delay:calc(.08s + var(--n)*.06s)}
   @keyframes kelime{from{opacity:0;transform:translateY(.7em) rotate(3deg)}}
@@ -141,6 +142,7 @@
   $('dalga').style.setProperty('--c',renk(hesaplar[0]));
 
   var cok=hesaplar.length>1;
+  if(!cok) sayfa.classList.add('tek');
   sayfa.innerHTML='<h1>'+(ad||(cok&&hesaplar[0].ad?'Hesap seçin':'Hesap bilgileri')).split(/\s+/).map(function(k,i){ return '<span style="--n:'+Math.min(i,8)+'">'+esc(k)+'</span>'; }).join(' ')+'</h1>'+
     (ad?'<button class="ad-kopya" id="kAd">'+IK_KOPYA+'<span>Adı kopyala</span></button>':'')+
     '<div class="hesaplar'+(cok?' cok':'')+'">'+hesaplar.map(function(h,i){
